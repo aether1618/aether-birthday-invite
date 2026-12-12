@@ -1,0 +1,72 @@
+{
+  "entities": {
+    "BirthdaySettings": {
+      "title": "BirthdaySettings",
+      "description": "Public invitation configuration and media managed by the authenticated host.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string" },
+        "celebrantName": { "type": "string", "minLength": 1, "maxLength": 120 },
+        "headlinePrefix": { "type": "string", "maxLength": 60 },
+        "headlineMiddle": { "type": "string", "maxLength": 60 },
+        "heroHeadlineLine1": { "type": "string", "maxLength": 60 },
+        "heroHeadlineLine2": { "type": "string", "maxLength": 60 },
+        "ageNumber": { "type": "string", "maxLength": 10 },
+        "ageSuffix": { "type": "string", "maxLength": 10 },
+        "quoteText": { "type": "string", "maxLength": 600 },
+        "quoteAuthor": { "type": "string", "maxLength": 120 },
+        "invitationText": { "type": "string", "maxLength": 2000 },
+        "invitationSubtext": { "type": "string", "maxLength": 500 },
+        "eventDateISO": { "type": "string", "format": "date-time" },
+        "displayDateLine": { "type": "string", "maxLength": 120 },
+        "displayTime": { "type": "string", "maxLength": 20 },
+        "partyHeading": { "type": "string", "maxLength": 120 },
+        "venueName": { "type": "string", "maxLength": 160 },
+        "venueAddress": { "type": "string", "maxLength": 300 },
+        "mapQuery": { "type": "string", "maxLength": 300 },
+        "storyTitle": { "type": "string", "maxLength": 120 },
+        "backgroundColor": { "type": "string", "pattern": "^#[0-9A-Fa-f]{6}$" },
+        "envelopePhoto": { "type": "string" },
+        "envelopePhotoGrayscale": { "type": "boolean" },
+        "heroCutoutPhoto": { "type": "string" },
+        "heroCutoutGrayscale": { "type": "boolean" },
+        "portraitPhoto": { "type": "string" },
+        "musicThumbPhoto": { "type": "string" },
+        "musicMode": { "type": "string", "enum": ["youtube", "builtin", "custom"] },
+        "youtubeUrl": { "type": "string", "maxLength": 300 },
+        "youtubeVideoId": { "type": "string", "maxLength": 32 },
+        "builtInMelody": { "type": "string", "enum": ["music-box", "warm-celesta", "dreamy-waltz"] },
+        "customAudioDataUrl": { "type": "string" },
+        "customAudioName": { "type": "string", "maxLength": 120 },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "celebrantName", "eventDateISO", "updatedAt"]
+    },
+    "BirthdayRsvp": {
+      "title": "BirthdayRsvp",
+      "description": "Guest RSVP response submitted publicly without login and readable only by the authenticated host.",
+      "type": "object",
+      "properties": {
+        "eventId": { "type": "string", "maxLength": 80 },
+        "guestName": { "type": "string", "minLength": 2, "maxLength": 100 },
+        "normalizedName": { "type": "string", "minLength": 2, "maxLength": 100 },
+        "status": { "type": "string", "enum": ["attending", "declined"] },
+        "guestCount": { "type": "number" },
+        "wish": { "type": "string", "maxLength": 600 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["eventId", "guestName", "normalizedName", "status", "guestCount", "wish", "createdAt", "updatedAt"]
+    }
+  },
+  "firestore": {
+    "/birthday_settings/main": {
+      "schema": { "$ref": "#/entities/BirthdaySettings" },
+      "description": "Single invitation configuration document readable publicly and editable only by the authenticated host."
+    },
+    "/birthday_rsvps/{rsvpId}": {
+      "schema": { "$ref": "#/entities/BirthdayRsvp" },
+      "description": "Guest RSVP submissions writable publicly without authentication and readable/deletable only by the authenticated host."
+    }
+  }
+}

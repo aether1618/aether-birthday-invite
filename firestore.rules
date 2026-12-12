@@ -1,0 +1,66 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isValidId(id) {
+      return id is string && id.size() >= 1 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function isValidRsvp(data) {
+      return data.keys().hasAll([
+          'eventId',
+          'guestName',
+          'normalizedName',
+          'status',
+          'guestCount',
+          'wish',
+          'createdAt',
+          'updatedAt'
+        ])
+        && data.keys().hasOnly([
+          'eventId',
+          'guestName',
+          'normalizedName',
+          'status',
+          'guestCount',
+          'wish',
+          'createdAt',
+          'updatedAt'
+        ])
+        && data.eventId is string && data.eventId.size() >= 1 && data.eventId.size() <= 80
+        && data.guestName is string && data.guestName.size() >= 2 && data.guestName.size() <= 100
+        && data.normalizedName is string && data.normalizedName.size() >= 2 && data.normalizedName.size() <= 100
+        && (data.status == 'attending' || data.status == 'declined')
+        && data.guestCount is int
+        && ((data.status == 'attending' && data.guestCount >= 1 && data.guestCount <= 5)
+            || (data.status == 'declined' && data.guestCount == 0))
+        && data.wish is string && data.wish.size() <= 600
+        && data.createdAt is string && data.createdAt.size() <= 64
+        && data.updatedAt is string && data.updatedAt.size() <= 64;
+    }
+
+    // Invitation settings document: public read for guests, authenticated host-only write
+    match /birthday_settings/{docId} {
+      allow get: if docId == 'main';
+      allow list: if false;
+      allow create, update: if isSignedIn() && docId == 'main';
+      allow delete: if false;
+    }
+
+    // Guest RSVPs: unauthenticated guests can create; only authenticated host can read, update, or delete
+    match /birthday_rsvps/{rsvpId} {
+      allow create: if isValidId(rsvpId) && isValidRsvp(request.resource.data);
+      allow get: if isSignedIn() && isValidId(rsvpId);
+      allow list: if isSignedIn();
+      allow update: if isSignedIn() && isValidId(rsvpId) && isValidRsvp(request.resource.data);
+      allow delete: if isSignedIn() && isValidId(rsvpId);
+    }
+
+    match /{document=**} {
+      allow read, write: if false;
+    }
+  }
+}

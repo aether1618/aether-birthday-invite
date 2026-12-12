@@ -1,0 +1,6 @@
+{
+  "name": "Մարիամի Ծննդյան Հրավիրատոմս",
+  "description": "Շքեղ և ժամանակակից հայկական ծննդյան օնլայն հրավիրատոմս՝ հետհաշվարկով, լուսանկարների պատկերասրահով, երեկոյի ծրագրով և RSVP համակարգով։",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
